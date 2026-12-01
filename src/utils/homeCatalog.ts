@@ -3,7 +3,14 @@ export type HomeGameCardId =
   | 'bingo'
   | 'roleta-russa'
   | 'baralho-bks'
-  | 'memoria';
+  | 'memoria'
+  | 'farkle'
+  | 'cavaleiro-cartas'
+  | 'resgate-marinho'
+  | 'resgate-letras'
+  | 'quebra-cabeca'
+  | 'dots-batalha'
+  | 'cobrinha-educativa';
 
 export interface HomeGameSubAction {
   id: string;
@@ -147,6 +154,180 @@ export const HOME_GAME_CARDS: HomeGameCard[] = [
       '32 cartas',
     ],
     subActions: [{ id: 'memoria-abrir', label: 'Abrir Memória' }],
+  },
+  {
+    id: 'farkle',
+    title: 'Farkle Imagens',
+    subtitle: '6 dados 3D · Cartas e placar',
+    description:
+      'Lance 6 dados 3D com giro de 8s, personalize faces com suas próprias imagens, combine valores iguais e dispute pontos acumulativos com histórico salvo.',
+    accentColor: '#0D6E52',
+    keywords: [
+      'farkle',
+      'farkle imagens',
+      'dados',
+      'dado',
+      '6 dados',
+      'tabuleiro',
+      'combinacoes',
+      'cartas',
+      'imagens',
+      'pontuacao',
+      'rodadas',
+    ],
+    subActions: [{ id: 'farkle-abrir', label: 'Abrir Farkle' }],
+  },
+  {
+    id: 'cavaleiro-cartas',
+    title: 'CAVALEIRO DAS CARTAS',
+    subtitle: '100 cartas · Duelo cíclico',
+    description:
+      'Duelo estratégico para 2 jogadores com baralhos independentes de 001 a 100, confrontos circulares sem empate, flip 3D e histórico completo.',
+    accentColor: '#9A6B1F',
+    keywords: [
+      'cavaleiro',
+      'cavaleiro das cartas',
+      'cartas',
+      'duelo',
+      '100 cartas',
+      'pedra papel tesoura',
+      'ciclico',
+      'confronto',
+      'baralho',
+      'elementos',
+      '2 jogadores',
+    ],
+    subActions: [{ id: 'cavaleiro-abrir', label: 'Abrir Duelo' }],
+  },
+  {
+    id: 'resgate-marinho',
+    title: 'RESGATE MARINHO',
+    subtitle: 'Arcade oceânico · 10.000 pts',
+    description:
+      'Estoure bolhas no fundo do oceano para resgatar animais marinhos antes que cheguem à superfície, com 10 personagens, 2 armas e 10 níveis.',
+    accentColor: '#0284C7',
+    keywords: [
+      'resgate',
+      'marinho',
+      'resgate marinho',
+      'oceano',
+      'mar',
+      'bolhas',
+      'bolha',
+      'animais',
+      'peixe',
+      'tartaruga',
+      'polvo',
+      'tubarao',
+      'golfinho',
+      'arcade',
+      'mira',
+      'agua',
+    ],
+    subActions: [{ id: 'resgate-jogar', label: 'Jogar Arcade' }],
+  },
+  {
+    id: 'resgate-letras',
+    title: 'SALVE LETRAS',
+    subtitle: 'Salve as letras do céu · 40s',
+    description:
+      'Capture letras vivas que caem entre nuvens na ordem exata da palavra em 40 segundos, com 12 heróis animais, 3 equipamentos, temas editáveis e ranking.',
+    accentColor: '#0EA5E9',
+    keywords: [
+      'salve letras',
+      'resgate letras',
+      'letras',
+      'letra',
+      'palavras',
+      'palavra',
+      'ceu',
+      'nuvens',
+      'alfabeto',
+      'educativo',
+      'garra',
+      'lanca',
+      'cesta',
+      'animais',
+      'cores',
+      'frutas',
+      'objetos',
+      '40 segundos',
+    ],
+    subActions: [{ id: 'resgate-letras-jogar', label: 'Salve as Letras' }],
+  },
+  {
+    id: 'quebra-cabeca',
+    title: 'MONTE QUEBRA-CABEÇA',
+    subtitle: '16 até 2.500 peças · Galeria e Ranking',
+    description:
+      'Monte quebra-cabeças com peças recortadas em formato real sobre referência em preto e branco, de 4×4 até 50×50, com galeria editável, zoom e ranking.',
+    accentColor: '#4F46E5',
+    keywords: [
+      'quebra-cabeca',
+      'quebra cabeca',
+      'monte quebra-cabeca',
+      'monte quebra cabeca',
+      'puzzle',
+      'jigsaw',
+      'pecas',
+      'galeria',
+      'imagens',
+      'ranking',
+      '2500 pecas',
+      '50x50',
+      'preto e branco',
+    ],
+    subActions: [{ id: 'quebra-cabeca-jogar', label: 'Montar Quebra-Cabeça' }],
+  },
+  {
+    id: 'dots-batalha',
+    title: 'DOTS – BATALHA DE PONTOS',
+    subtitle: '2 jogadores · 10×10+ · Poderes ?',
+    description:
+      'Ligue pontos no mesmo dispositivo, conquiste quadrados com jogada extra, colete estrelas, diamantes e troféus e ative surpresas ? com ranking local.',
+    accentColor: '#2563EB',
+    keywords: [
+      'dots',
+      'batalha de pontos',
+      'dots batalha de pontos',
+      'ligue os pontos',
+      'quadrados',
+      'pontos',
+      '2 jogadores',
+      'duelo',
+      'tabuleiro',
+      '10x10',
+      'estrela',
+      'diamante',
+      'trofeu',
+      'surpresa',
+      'ranking',
+    ],
+    subActions: [{ id: 'dots-batalha-jogar', label: 'Jogar Dots' }],
+  },
+  {
+    id: 'cobrinha-educativa',
+    title: 'JOGO DA COBRINHA EDUCATIVA',
+    subtitle: 'Infantil · Frases educativas e narração',
+    description:
+      'Guie a cobrinha pelo jardim coletando letras na sequência correta para formar frases educativas, com 6 personagens, obstáculos, narração infantil e ranking.',
+    accentColor: '#16A34A',
+    keywords: [
+      'cobrinha',
+      'cobra',
+      'snake',
+      'cobrinha educativa',
+      'jogo da cobrinha educativa',
+      'infantil',
+      'criancas',
+      'frases',
+      'frases educativas',
+      'leitura',
+      'alfabetizacao',
+      'narracao',
+      'ranking',
+    ],
+    subActions: [{ id: 'cobrinha-jogar', label: 'Jogar Cobrinha' }],
   },
 ];
 

@@ -23,7 +23,12 @@ import {
   PrizeCard,
   RouletteDrawRecord,
 } from './utils/russianRouletteEngine';
-import { getNextBingoGameNumber } from './utils/bingoEngine';
+import {
+  BingoCardAutoWinnerMatch,
+  createBingoCardHistoryRecord,
+  findHorizontalBingoWinners,
+  getNextBingoGameNumber,
+} from './utils/bingoEngine';
 import { AppModule, Header, NavSection } from './components/Header';
 import { Footer } from './components/Footer';
 import { SidebarMenu } from './components/SidebarMenu';
@@ -44,21 +49,64 @@ import {
 import { HomeView } from './components/HomeView';
 import { BksDeckView } from './components/BksDeckView';
 import { MemoryGameView } from './components/MemoryGameView';
+import { FarkleView } from './components/FarkleView';
+import { KnightCardsView } from './components/KnightCardsView';
+import { MarineRescueView } from './components/MarineRescueView';
+import { LetterRescueView } from './components/LetterRescueView';
+import { JigsawPuzzleView } from './components/JigsawPuzzleView';
+import { DotsGameView } from './pages/DotsGameView';
+import { SnakeEduGameView } from './pages/SnakeEduGameView';
 
 export default function App() {
-  const [activeModule, setActiveModule] = useState<AppModule>('inicio');
+  const [activeModule, setActiveModule] = useState<AppModule>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modulo') === 'cavaleiro-cartas') {
+        return 'cavaleiro-cartas';
+      }
+      if (params.get('modulo') === 'resgate-marinho') {
+        return 'resgate-marinho';
+      }
+      if (params.get('modulo') === 'resgate-letras') {
+        return 'resgate-letras';
+      }
+      if (params.get('modulo') === 'quebra-cabeca') {
+        return 'quebra-cabeca';
+      }
+      if (params.get('modulo') === 'bingo') {
+        return 'bingo';
+      }
+      if (params.get('modulo') === 'dots-batalha') {
+        return 'dots-batalha';
+      }
+      if (params.get('modulo') === 'cobrinha-educativa') {
+        return 'cobrinha-educativa';
+      }
+      if (params.get('modulo') === 'roleta-russa') {
+        return 'roleta-russa';
+      }
+    }
+    return 'inicio';
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [farkleArenaFullscreen, setFarkleArenaFullscreen] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<LotteryGameId>('mega-sena');
   const [activeSection, setActiveSection] = useState<NavSection>('jogos');
 
   // Bingo state (persisted locally)
   const bingo = useBingoController();
   const bingoInitializedRef = useRef(false);
+  const firstHorizontalWinnerRef = useRef<{
+    gameNumber: number;
+    winners: BingoCardAutoWinnerMatch[];
+  } | null>(null);
 
   useEffect(() => {
     const persisted = loadBingoState();
     bingo.setGameNumber(persisted.gameNumber);
     bingo.setDrawnNumbers(persisted.drawnNumbers);
+    bingo.setCardHistory(persisted.cardHistory);
+    bingo.setAutoNotifyCardWinner(persisted.autoNotifyCardWinner);
     bingo.setHasWinner(persisted.hasWinner);
     bingo.setWinnerName(persisted.winnerName);
     bingoInitializedRef.current = true;
@@ -72,8 +120,63 @@ export default function App() {
       drawnNumbers: bingo.drawnNumbers,
       hasWinner: bingo.hasWinner,
       winnerName: bingo.winnerName,
+      cardHistory: bingo.cardHistory,
+      autoNotifyCardWinner: bingo.autoNotifyCardWinner,
     });
-  }, [bingo.gameNumber, bingo.drawnNumbers, bingo.hasWinner, bingo.winnerName]);
+  }, [
+    bingo.gameNumber,
+    bingo.drawnNumbers,
+    bingo.hasWinner,
+    bingo.winnerName,
+    bingo.cardHistory,
+    bingo.autoNotifyCardWinner,
+  ]);
+
+  useEffect(() => {
+    if (bingo.drawnNumbers.length === 0) {
+      firstHorizontalWinnerRef.current = null;
+      bingo.setAutoWinnerAlert(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bingo.drawnNumbers.length, bingo.gameNumber]);
+
+  useEffect(() => {
+    if (!bingoInitializedRef.current) return;
+    if (bingo.drawnNumbers.length < 10) return;
+
+    // Preserve the FIRST card(s) to complete 10 horizontal numbers in the current game
+    if (
+      firstHorizontalWinnerRef.current &&
+      firstHorizontalWinnerRef.current.gameNumber === bingo.gameNumber
+    ) {
+      return;
+    }
+
+    const winners = findHorizontalBingoWinners(
+      bingo.cardHistory,
+      bingo.gameNumber,
+      bingo.drawnNumbers
+    );
+    if (winners.length > 0) {
+      firstHorizontalWinnerRef.current = {
+        gameNumber: bingo.gameNumber,
+        winners,
+      };
+      if (bingo.autoNotifyCardWinner) {
+        bingo.setAutoWinnerAlert(winners);
+        if (bingo.soundEnabled) {
+          playBingoTone('winner');
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    bingo.drawnNumbers,
+    bingo.cardHistory,
+    bingo.gameNumber,
+    bingo.autoNotifyCardWinner,
+    bingo.soundEnabled,
+  ]);
 
   // Russian Roulette state (persisted locally: 60 prize cards + draw history)
   const [russianRouletteSubmenu, setRussianRouletteSubmenu] =
@@ -469,6 +572,41 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSelectFarkle = useCallback(() => {
+    setActiveModule('farkle');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectKnightCards = useCallback(() => {
+    setActiveModule('cavaleiro-cartas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectMarineRescue = useCallback(() => {
+    setActiveModule('resgate-marinho');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectLetterRescue = useCallback(() => {
+    setActiveModule('resgate-letras');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectJigsawPuzzle = useCallback(() => {
+    setActiveModule('quebra-cabeca');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectDotsBattle = useCallback(() => {
+    setActiveModule('dots-batalha');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectSnakeEdu = useCallback(() => {
+    setActiveModule('cobrinha-educativa');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleSaveRouletteCard = useCallback(
     (cardNumber: number, description: string) => {
       setRouletteState((prev) =>
@@ -533,6 +671,8 @@ export default function App() {
       bingo.setDrawnNumbers([]);
       bingo.setHasWinner(false);
       bingo.setWinnerName('');
+      bingo.setAutoWinnerAlert(null);
+      firstHorizontalWinnerRef.current = null;
       bingo.setGameNumber((prev) => getNextBingoGameNumber(prev));
       bingo.setLastWinnerNotice({
         finishedGameNumber: finishedGame,
@@ -559,7 +699,75 @@ export default function App() {
     bingo.setHasWinner(false);
     bingo.setWinnerName('');
     bingo.setLastWinnerNotice(null);
+    bingo.setAutoWinnerAlert(null);
+    firstHorizontalWinnerRef.current = null;
     bingo.setGameNumber((prev) => getNextBingoGameNumber(prev));
+  }, [bingo]);
+
+  const handleSaveBingoCardToHistory = useCallback(
+    (payload: { numbers: number[]; fileName: string; label: string }) => {
+      bingo.setCardHistory((prev) => {
+        const record = createBingoCardHistoryRecord({
+          gameNumber: bingo.gameNumber,
+          numbers: payload.numbers,
+          fileName: payload.fileName,
+          label: payload.label,
+          existingHistory: prev,
+        });
+        return [record, ...prev];
+      });
+    },
+    [bingo]
+  );
+
+  const handleDeleteBingoCardFromHistory = useCallback(
+    (cardId: string) => {
+      bingo.setCardHistory((prev) => prev.filter((item) => item.id !== cardId));
+      if (firstHorizontalWinnerRef.current) {
+        const remaining = firstHorizontalWinnerRef.current.winners.filter(
+          (w) => w.cardId !== cardId
+        );
+        if (remaining.length === 0) {
+          firstHorizontalWinnerRef.current = null;
+          bingo.setAutoWinnerAlert(null);
+        } else if (remaining.length !== firstHorizontalWinnerRef.current.winners.length) {
+          firstHorizontalWinnerRef.current = {
+            ...firstHorizontalWinnerRef.current,
+            winners: remaining,
+          };
+          bingo.setAutoWinnerAlert((prev) =>
+            prev ? prev.filter((w) => w.cardId !== cardId) : null
+          );
+        }
+      }
+    },
+    [bingo]
+  );
+
+  const handleClearBingoCardHistory = useCallback(() => {
+    bingo.setCardHistory([]);
+    bingo.setAutoWinnerAlert(null);
+    firstHorizontalWinnerRef.current = null;
+  }, [bingo]);
+
+  const handleToggleBingoAutoNotify = useCallback(() => {
+    bingo.setAutoNotifyCardWinner((prev) => {
+      const next = !prev;
+      if (
+        next &&
+        firstHorizontalWinnerRef.current &&
+        firstHorizontalWinnerRef.current.gameNumber === bingo.gameNumber
+      ) {
+        bingo.setAutoWinnerAlert(firstHorizontalWinnerRef.current.winners);
+      } else if (!next) {
+        bingo.setAutoWinnerAlert(null);
+      }
+      return next;
+    });
+  }, [bingo]);
+
+  const handleDismissBingoAutoWinner = useCallback(() => {
+    bingo.setAutoWinnerAlert(null);
   }, [bingo]);
 
   const handleLoadBet = useCallback(
@@ -655,16 +863,46 @@ export default function App() {
 
   const isBksModule = activeModule === 'baralho-bks';
   const isMemoryModule = activeModule === 'memoria';
-  const isFullViewportModule = isBksModule || isMemoryModule;
+  const isKnightModule = activeModule === 'cavaleiro-cartas';
+  const isMarineModule = activeModule === 'resgate-marinho';
+  const isLetterRescueModule = activeModule === 'resgate-letras';
+  const isJigsawModule = activeModule === 'quebra-cabeca';
+  const isDotsModule = activeModule === 'dots-batalha';
+  const isSnakeEduModule = activeModule === 'cobrinha-educativa';
+  const isFarkleArenaFullscreen =
+    activeModule === 'farkle' && farkleArenaFullscreen;
+  const isFullViewportModule =
+    isBksModule ||
+    isMemoryModule ||
+    isFarkleArenaFullscreen ||
+    isMarineModule ||
+    isLetterRescueModule ||
+    isJigsawModule ||
+    isDotsModule ||
+    isSnakeEduModule;
 
   return (
     <div
       className={
         isFullViewportModule
           ? `h-[100dvh] w-screen overflow-hidden overscroll-none ${
-              isBksModule ? 'bg-[#0C0809]' : 'bg-[#F7F8FA]'
+              isBksModule
+                ? 'bg-[#0C0809]'
+                : isFarkleArenaFullscreen
+                  ? 'bg-[#041C16]'
+                  : isMarineModule
+                    ? 'bg-[#041B30]'
+                    : isLetterRescueModule
+                      ? 'bg-[#0C4A6E]'
+                      : isSnakeEduModule
+                        ? 'bg-[#ECFDF5]'
+                        : isJigsawModule || isDotsModule
+                          ? 'bg-[#F6F8FC]'
+                          : 'bg-[#F7F8FA]'
             } text-slate-900 select-none`
-          : 'min-h-screen bg-[#F7F8FA] text-slate-900'
+          : isKnightModule
+            ? 'min-h-screen bg-[#070B16] text-slate-100'
+            : 'min-h-screen bg-[#F7F8FA] text-slate-900'
       }
     >
       <Header
@@ -690,13 +928,29 @@ export default function App() {
         onSelectRussianRoulette={handleSelectRussianRoulette}
         onSelectBaralhoBks={handleSelectBaralhoBks}
         onSelectMemory={handleSelectMemory}
+        onSelectFarkle={handleSelectFarkle}
+        onSelectKnightCards={handleSelectKnightCards}
+        onSelectMarineRescue={handleSelectMarineRescue}
+        onSelectLetterRescue={handleSelectLetterRescue}
+        onSelectJigsawPuzzle={handleSelectJigsawPuzzle}
+        onSelectDotsBattle={handleSelectDotsBattle}
+        onSelectSnakeEdu={handleSelectSnakeEdu}
       />
 
       <main
         className={
-          isFullViewportModule
-            ? 'w-full h-full pt-14 pb-11 px-1.5 sm:px-3 overflow-hidden flex flex-col'
-            : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-18 space-y-8'
+          isFarkleArenaFullscreen ||
+          isMarineModule ||
+          isLetterRescueModule ||
+          isJigsawModule ||
+          isDotsModule ||
+          isSnakeEduModule
+            ? 'w-full h-full pt-14 pb-11 px-0 overflow-hidden flex flex-col'
+            : isFullViewportModule
+              ? 'w-full h-full pt-14 pb-11 px-1.5 sm:px-3 overflow-hidden flex flex-col'
+              : isKnightModule
+                ? 'w-full pt-14 pb-11 px-0'
+                : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-18 space-y-8'
         }
       >
         {activeModule === 'inicio' ? (
@@ -709,11 +963,21 @@ export default function App() {
             onSelectRussianRoulette={handleSelectRussianRoulette}
             onSelectBaralhoBks={handleSelectBaralhoBks}
             onSelectMemory={handleSelectMemory}
+            onSelectFarkle={handleSelectFarkle}
+            onSelectKnightCards={handleSelectKnightCards}
+            onSelectMarineRescue={handleSelectMarineRescue}
+            onSelectLetterRescue={handleSelectLetterRescue}
+            onSelectJigsawPuzzle={handleSelectJigsawPuzzle}
+            onSelectDotsBattle={handleSelectDotsBattle}
+            onSelectSnakeEdu={handleSelectSnakeEdu}
           />
         ) : activeModule === 'bingo' ? (
           <BingoView
             gameNumber={bingo.gameNumber}
             drawnNumbers={bingo.drawnNumbers}
+            cardHistory={bingo.cardHistory}
+            autoNotifyCardWinner={bingo.autoNotifyCardWinner}
+            autoWinnerAlert={bingo.autoWinnerAlert}
             hasWinner={bingo.hasWinner}
             winnerName={bingo.winnerName}
             lastWinnerNotice={bingo.lastWinnerNotice}
@@ -722,7 +986,12 @@ export default function App() {
             rollingNumber={bingo.rollingNumber}
             soundEnabled={bingo.soundEnabled}
             onToggleSound={() => bingo.setSoundEnabled((prev) => !prev)}
+            onToggleAutoNotifyCardWinner={handleToggleBingoAutoNotify}
+            onDismissAutoWinnerAlert={handleDismissBingoAutoWinner}
             onDrawBall={handleBingoDrawBall}
+            onSaveCardToHistory={handleSaveBingoCardToHistory}
+            onDeleteCardFromHistory={handleDeleteBingoCardFromHistory}
+            onClearCardHistory={handleClearBingoCardHistory}
             onDeclareWinner={handleBingoDeclareWinner}
             onCancelWinner={handleBingoCancelWinner}
             onDismissLastWinner={handleBingoDismissLastWinner}
@@ -746,6 +1015,20 @@ export default function App() {
           <BksDeckView />
         ) : activeModule === 'memoria' ? (
           <MemoryGameView />
+        ) : activeModule === 'farkle' ? (
+          <FarkleView onArenaFullscreenChange={setFarkleArenaFullscreen} />
+        ) : activeModule === 'cavaleiro-cartas' ? (
+          <KnightCardsView />
+        ) : activeModule === 'resgate-marinho' ? (
+          <MarineRescueView />
+        ) : activeModule === 'resgate-letras' ? (
+          <LetterRescueView />
+        ) : activeModule === 'quebra-cabeca' ? (
+          <JigsawPuzzleView />
+        ) : activeModule === 'dots-batalha' ? (
+          <DotsGameView />
+        ) : activeModule === 'cobrinha-educativa' ? (
+          <SnakeEduGameView />
         ) : (
           <>
             {/* 1. Eight Official Lotteries Selector with Custom Studio Images */}
@@ -864,6 +1147,13 @@ export default function App() {
         onSelectRussianRoulette={handleSelectRussianRoulette}
         onSelectBaralhoBks={handleSelectBaralhoBks}
         onSelectMemory={handleSelectMemory}
+        onSelectFarkle={handleSelectFarkle}
+        onSelectKnightCards={handleSelectKnightCards}
+        onSelectMarineRescue={handleSelectMarineRescue}
+        onSelectLetterRescue={handleSelectLetterRescue}
+        onSelectJigsawPuzzle={handleSelectJigsawPuzzle}
+        onSelectDotsBattle={handleSelectDotsBattle}
+        onSelectSnakeEdu={handleSelectSnakeEdu}
       />
 
       <PdfPrintModal

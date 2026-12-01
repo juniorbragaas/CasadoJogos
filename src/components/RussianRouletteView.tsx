@@ -2,12 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckCircle2,
+  CircleDot,
   ClipboardList,
+  Compass,
   Dices,
   Gift,
+  Globe,
+  Layers,
+  LayoutGrid,
   Lock,
+  PieChart,
+  Rocket,
   RotateCcw,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Volume2,
@@ -24,11 +32,30 @@ import {
   TOTAL_ROULETTE_CARDS,
 } from '../utils/russianRouletteEngine';
 import {
+  getRouletteModelById,
+  loadSelectedRouletteModel,
+  ROULETTE_MODELS,
+  RouletteModelId,
+  saveSelectedRouletteModel,
+} from '../utils/rouletteModels';
+import {
   playRouletteChime,
   RussianRouletteWheel,
   SpinAnimationPlan,
 } from './RussianRouletteWheel';
+import { RussianRouletteModelStage } from './RussianRouletteModels';
 import { RussianRoulettePrizesView } from './RussianRoulettePrizesView';
+
+const MODEL_ICONS: Record<RouletteModelId, typeof CircleDot> = {
+  classica: CircleDot,
+  peao: Compass,
+  cartas: Layers,
+  pizza: PieChart,
+  foguete: Rocket,
+  globo: Globe,
+  'caca-niquel': SlidersHorizontal,
+  'painel-tv': LayoutGrid,
+};
 
 export type RussianRouletteSubmenu = 'cadastro' | 'sorteio';
 
@@ -64,6 +91,23 @@ export function RussianRouletteView({
   const [phase, setPhase] = useState<DrawPhase>('idle');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [avoidRepeatingOpened, setAvoidRepeatingOpened] = useState(false);
+  const [selectedModelId, setSelectedModelId] = useState<RouletteModelId>(() =>
+    loadSelectedRouletteModel()
+  );
+
+  const activeModel = useMemo(
+    () => getRouletteModelById(selectedModelId),
+    [selectedModelId]
+  );
+
+  const handleSelectModel = useCallback(
+    (modelId: RouletteModelId) => {
+      if (phase === 'spinning') return;
+      setSelectedModelId(modelId);
+      saveSelectedRouletteModel(modelId);
+    },
+    [phase]
+  );
 
   // Wheel kinematic angles
   const [pointerDeg, setPointerDeg] = useState(108); // Starts resting gracefully around 3-4 o'clock like the reference
@@ -308,30 +352,107 @@ export function RussianRouletteView({
             </div>
           )}
 
-          {/* Main 2-Column Draw Stage: Left Gold/Obsidian Wheel + Right Selection & Red Prize Card Reveal */}
+          {/* Roulette Style Selector (8 TV / Game-Show Draw Models) */}
+          <section
+            aria-label="Escolher tipo de roleta para o sorteio"
+            className="bg-white border border-slate-200 rounded-xl p-3 sm:p-3.5 space-y-2.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-900 whitespace-nowrap">
+                  Tipo de Roleta
+                </span>
+                <span className="text-xs text-slate-500">
+                  · {activeModel.name} — {activeModel.subtitle}
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-slate-500 tabular-nums whitespace-nowrap">
+                {ROULETTE_MODELS.length} modelos de sorteio
+              </span>
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label="Modelos de roleta disponíveis"
+              data-testid="roleta-model-selector"
+              className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 sm:gap-2"
+            >
+              {ROULETTE_MODELS.map((model) => {
+                const Icon = MODEL_ICONS[model.id];
+                const isSelected = selectedModelId === model.id;
+                return (
+                  <button
+                    key={model.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={phase === 'spinning'}
+                    data-testid={`roleta-model-btn-${model.id}`}
+                    title={`${model.name} — ${model.subtitle}`}
+                    onClick={() => handleSelectModel(model.id)}
+                    className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
+                      isSelected
+                        ? 'bg-slate-950 text-amber-200 border-amber-500 shadow-xs'
+                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-white hover:border-slate-400'
+                    }`}
+                  >
+                    <span
+                      className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
+                        isSelected
+                          ? 'bg-amber-400/20 text-amber-300'
+                          : 'bg-white text-slate-700 border border-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold leading-tight whitespace-nowrap truncate">
+                      {model.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Main 2-Column Draw Stage: Left Dynamic Roulette Stage + Right Selection & Red Prize Card Reveal */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: 8-Second Dual-Ring Roulette Wheel */}
+            {/* Left Column: 8-Second Animated Roulette Stage */}
             <section
               id="roleta-russa-roda"
-              aria-label="Roleta da Sorte animada de 8 segundos"
+              aria-label={`${activeModel.name} animada de 8 segundos`}
               className="lg:col-span-7 space-y-4 scroll-mt-20"
             >
-              <RussianRouletteWheel
-                isSpinning={phase === 'spinning'}
-                canSpin={canSpin}
-                spinPlan={spinPlan}
-                pointerDeg={pointerDeg}
-                innerRingDeg={innerRingDeg}
-                secondaryPointerDeg={secondaryPointerDeg}
-                drawnPair={drawnPair}
-                selectedNumber={selectedNumber}
-                chosenCardNumbers={chosenWheelNumbers}
-                soundEnabled={soundEnabled}
-                onSpinRequest={handleStartSpin}
-                onSpinComplete={handleSpinComplete}
-              />
+              {selectedModelId === 'classica' ? (
+                <RussianRouletteWheel
+                  isSpinning={phase === 'spinning'}
+                  canSpin={canSpin}
+                  spinPlan={spinPlan}
+                  pointerDeg={pointerDeg}
+                  innerRingDeg={innerRingDeg}
+                  secondaryPointerDeg={secondaryPointerDeg}
+                  drawnPair={drawnPair}
+                  selectedNumber={selectedNumber}
+                  chosenCardNumbers={chosenWheelNumbers}
+                  soundEnabled={soundEnabled}
+                  onSpinRequest={handleStartSpin}
+                  onSpinComplete={handleSpinComplete}
+                />
+              ) : (
+                <RussianRouletteModelStage
+                  modelId={selectedModelId}
+                  isSpinning={phase === 'spinning'}
+                  canSpin={canSpin}
+                  spinPlan={spinPlan}
+                  drawnPair={drawnPair}
+                  selectedNumber={selectedNumber}
+                  chosenCardNumbers={chosenWheelNumbers}
+                  soundEnabled={soundEnabled}
+                  onSpinRequest={handleStartSpin}
+                  onSpinComplete={handleSpinComplete}
+                />
+              )}
 
-              {/* Primary Spin Controls beneath the wheel */}
+              {/* Primary Spin Controls beneath the stage */}
               <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
                   <input
@@ -350,17 +471,18 @@ export function RussianRouletteView({
                   type="button"
                   onClick={handleStartSpin}
                   disabled={phase === 'spinning' || !canSpin}
+                  data-testid="roleta-primary-spin-btn"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-[#B91C1C] hover:bg-[#991B1B] rounded-xl transition-colors cursor-pointer disabled:opacity-50 shadow-xs whitespace-nowrap"
                 >
                   <Dices className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
                     {phase === 'spinning'
-                      ? 'Girando Roleta (8s)...'
+                      ? activeModel.spinningLabel
                       : !canSpin
                         ? 'Menos de 2 cartões livres'
                         : drawnPair
-                          ? 'Girar Novamente (8s)'
-                          : 'Girar Roleta (8s)'}
+                          ? activeModel.repeatLabel
+                          : activeModel.actionLabel}
                   </span>
                 </button>
               </div>
@@ -407,7 +529,8 @@ export function RussianRouletteView({
                         Pronto para o sorteio
                       </p>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Clique em <strong className="text-slate-900">GIRAR</strong> no centro da roleta. Após 8 segundos, dois números serão sorteados para você escolher qual cartão abrir.
+                        Clique em <strong className="text-slate-900">{activeModel.hubLabel}</strong> no modelo{' '}
+                        <strong className="text-slate-900">{activeModel.name}</strong>. Após 8 segundos, dois números serão sorteados para você escolher qual cartão abrir.
                       </p>
                     </div>
                   </motion.div>
@@ -427,10 +550,10 @@ export function RussianRouletteView({
                     </span>
                     <div className="space-y-1">
                       <p className="font-display text-lg font-bold text-amber-200">
-                        Roleta girando...
+                        {activeModel.spinningLabel}
                       </p>
                       <p className="text-xs sm:text-sm text-slate-300">
-                        Aguarde os 8 segundos até o ponteiro parar nos 2 números sorteados.
+                        Aguarde os 8 segundos até o sorteio travar nos 2 números premiados.
                       </p>
                     </div>
                   </motion.div>
@@ -447,7 +570,7 @@ export function RussianRouletteView({
                     className="space-y-4"
                   >
                     <div className="rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 font-medium">
-                      A roleta parou nos números{' '}
+                      {activeModel.name} sorteou os números{' '}
                       <strong className="font-mono">{formatCardNumber(drawnPair[0])}</strong> e{' '}
                       <strong className="font-mono">{formatCardNumber(drawnPair[1])}</strong>. Escolha qual cartão você quer abrir:
                     </div>
@@ -478,7 +601,13 @@ export function RussianRouletteView({
                             }`}
                           >
                             <span className="text-[11px] font-semibold text-slate-500">
-                              {idx === 0 ? '1º Número (Anel Ext.)' : '2º Número (Anel Int.)'}
+                              {selectedModelId === 'classica'
+                                ? idx === 0
+                                  ? '1º Número (Anel Ext.)'
+                                  : '2º Número (Anel Int.)'
+                                : idx === 0
+                                  ? '1º Número Sorteado'
+                                  : '2º Número Sorteado'}
                             </span>
 
                             <span

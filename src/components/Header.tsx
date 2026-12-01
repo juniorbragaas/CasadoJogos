@@ -6,7 +6,14 @@ export type AppModule =
   | 'bingo'
   | 'roleta-russa'
   | 'baralho-bks'
-  | 'memoria';
+  | 'memoria'
+  | 'farkle'
+  | 'cavaleiro-cartas'
+  | 'resgate-marinho'
+  | 'resgate-letras'
+  | 'quebra-cabeca'
+  | 'dots-batalha'
+  | 'cobrinha-educativa';
 export type NavSection = 'jogos' | 'gerador' | 'volante' | 'historico';
 
 interface HeaderProps {
@@ -23,7 +30,17 @@ export function Header({
   onSelectHome,
 }: HeaderProps) {
   return (
-    <header className="fixed top-0 inset-x-0 z-40 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header
+      className={`fixed top-0 inset-x-0 z-40 h-14 border-b border-slate-200 ${
+        activeModule === 'resgate-marinho' ||
+        activeModule === 'resgate-letras' ||
+        activeModule === 'quebra-cabeca' ||
+        activeModule === 'dots-batalha' ||
+        activeModule === 'cobrinha-educativa'
+          ? 'bg-white'
+          : 'bg-white/95 backdrop-blur-md'
+      }`}
+    >
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Hamburger Menu + BRINQUE COM JOGOS Brand */}
         <div className="flex items-center gap-3 min-w-0 shrink-0">

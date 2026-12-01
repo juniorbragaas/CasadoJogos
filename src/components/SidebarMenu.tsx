@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BookOpen,
   Brain,
   ChevronDown,
   ClipboardList,
+  CloudSun,
+  Dice6,
   Disc3,
   Dices,
   FileText,
@@ -12,7 +15,10 @@ import {
   Home,
   Layers,
   LayoutGrid,
+  Puzzle,
   Sparkles,
+  Swords,
+  Waves,
   X,
 } from 'lucide-react';
 import type { AppModule, NavSection } from './Header';
@@ -34,6 +40,13 @@ interface SidebarMenuProps {
   onSelectRussianRoulette: (submenu: RussianRouletteSubmenu) => void;
   onSelectBaralhoBks: () => void;
   onSelectMemory: () => void;
+  onSelectFarkle: () => void;
+  onSelectKnightCards: () => void;
+  onSelectMarineRescue: () => void;
+  onSelectLetterRescue: () => void;
+  onSelectJigsawPuzzle: () => void;
+  onSelectDotsBattle: () => void;
+  onSelectSnakeEdu: () => void;
 }
 
 const LOTTERY_SUBMENUS: {
@@ -84,6 +97,13 @@ export function SidebarMenu({
   onSelectRussianRoulette,
   onSelectBaralhoBks,
   onSelectMemory,
+  onSelectFarkle,
+  onSelectKnightCards,
+  onSelectMarineRescue,
+  onSelectLetterRescue,
+  onSelectJigsawPuzzle,
+  onSelectDotsBattle,
+  onSelectSnakeEdu,
 }: SidebarMenuProps) {
   const [lotteriesExpanded, setLotteriesExpanded] = useState(true);
   const [rouletteExpanded, setRouletteExpanded] = useState(true);
@@ -562,6 +582,368 @@ export function SidebarMenu({
                   }`}
                 >
                   16
+                </span>
+              </button>
+
+              {/* Item 6: Farkle Imagens */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectFarkle();
+                  onClose();
+                }}
+                aria-current={activeModule === 'farkle' ? 'page' : undefined}
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'farkle'
+                    ? 'border-[#0D6E52] bg-[#0D6E52] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'farkle'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#0D6E52] text-white'
+                    }`}
+                  >
+                    <Dice6 className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      Farkle Imagens
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'farkle'
+                          ? 'text-emerald-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      6 dados 3D · Cartas e pontuação
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'farkle'
+                      ? 'text-emerald-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  6D
+                </span>
+              </button>
+
+              {/* Item 7: CAVALEIRO DAS CARTAS */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectKnightCards();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'cavaleiro-cartas' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'cavaleiro-cartas'
+                    ? 'border-[#9A6B1F] bg-[#9A6B1F] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'cavaleiro-cartas'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#9A6B1F] text-white'
+                    }`}
+                  >
+                    <Swords className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      CAVALEIRO DAS CARTAS
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'cavaleiro-cartas'
+                          ? 'text-amber-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      100 cartas · Duelo cíclico 2 jogadores
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'cavaleiro-cartas'
+                      ? 'text-amber-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  100
+                </span>
+              </button>
+
+              {/* Item 8: RESGATE MARINHO */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectMarineRescue();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'resgate-marinho' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'resgate-marinho'
+                    ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'resgate-marinho'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#0284C7] text-white'
+                    }`}
+                  >
+                    <Waves className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      RESGATE MARINHO
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'resgate-marinho'
+                          ? 'text-sky-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      Arcade oceânico · 10 níveis · 1 vida
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'resgate-marinho'
+                      ? 'text-sky-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  10K
+                </span>
+              </button>
+
+              {/* Item 9: SALVE LETRAS */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectLetterRescue();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'resgate-letras' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'resgate-letras'
+                    ? 'border-[#0EA5E9] bg-[#0EA5E9] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'resgate-letras'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#0EA5E9] text-white'
+                    }`}
+                  >
+                    <CloudSun className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      SALVE LETRAS
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'resgate-letras'
+                          ? 'text-sky-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      Salve as letras do céu · 40s · 12 heróis
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'resgate-letras'
+                      ? 'text-sky-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  40s
+                </span>
+              </button>
+
+              {/* Item 10: MONTE QUEBRA-CABEÇA */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectJigsawPuzzle();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'quebra-cabeca' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'quebra-cabeca'
+                    ? 'border-[#4F46E5] bg-[#4F46E5] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'quebra-cabeca'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#4F46E5] text-white'
+                    }`}
+                  >
+                    <Puzzle className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      MONTE QUEBRA-CABEÇA
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'quebra-cabeca'
+                          ? 'text-indigo-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      16 até 2.500 peças · Galeria e Ranking
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'quebra-cabeca'
+                      ? 'text-indigo-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  50×50
+                </span>
+              </button>
+
+              {/* Item 11: DOTS – BATALHA DE PONTOS */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectDotsBattle();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'dots-batalha' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'dots-batalha'
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'dots-batalha'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#2563EB] text-white'
+                    }`}
+                  >
+                    <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      DOTS – BATALHA DE PONTOS
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'dots-batalha'
+                          ? 'text-blue-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      2 jogadores · 10×10+ · Prêmios ?
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'dots-batalha'
+                      ? 'text-blue-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  2P
+                </span>
+              </button>
+
+              {/* Item 12: JOGO DA COBRINHA EDUCATIVA */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSnakeEdu();
+                  onClose();
+                }}
+                aria-current={
+                  activeModule === 'cobrinha-educativa' ? 'page' : undefined
+                }
+                className={`w-full px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  activeModule === 'cobrinha-educativa'
+                    ? 'border-[#16A34A] bg-[#16A34A] text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeModule === 'cobrinha-educativa'
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#16A34A] text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight">
+                      JOGO DA COBRINHA EDUCATIVA
+                    </span>
+                    <span
+                      className={`block text-[11px] mt-0.5 truncate ${
+                        activeModule === 'cobrinha-educativa'
+                          ? 'text-emerald-100'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      Infantil · Frases educativas e narração
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`font-mono text-[11px] font-semibold tabular-nums shrink-0 ${
+                    activeModule === 'cobrinha-educativa'
+                      ? 'text-emerald-100'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  EDU
                 </span>
               </button>
             </nav>

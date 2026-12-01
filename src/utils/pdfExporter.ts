@@ -399,7 +399,8 @@ export function downloadAllGamesPdf(params: AllGamesPdfExportParams): string {
  */
 export function buildBingoCardPdfDocument(
   selectedNumbers: number[],
-  gameNumber: number = 1
+  gameNumber: number = 1,
+  playerLabel?: string
 ): jsPDF {
   if (!isBingoCardComplete(selectedNumbers)) {
     throw new Error(
@@ -530,10 +531,16 @@ export function buildBingoCardPdfDocument(
 
   // Bottom player info line with pre-filled game reference
   const footerY = gridTopY + gridTotalH + 14;
+  const cleanPlayerLabel = (playerLabel ?? '').trim().slice(0, 40);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(30, 41, 59);
   doc.text('Jogador(a):', cardMarginX + gridPaddingX, footerY);
+  if (cleanPlayerLabel) {
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(15, 23, 42);
+    doc.text(cleanPlayerLabel, cardMarginX + gridPaddingX + 24, footerY);
+  }
   doc.setDrawColor(148, 163, 184);
   doc.setLineWidth(0.35);
   doc.line(
@@ -561,10 +568,11 @@ export function buildBingoCardPdfDocument(
 
 export function downloadBingoCardPdf(
   selectedNumbers: number[],
-  gameNumber: number = 1
+  gameNumber: number = 1,
+  playerLabel?: string
 ): string {
   const safeGameNumber = normalizeBingoGameNumber(gameNumber);
-  const doc = buildBingoCardPdfDocument(selectedNumbers, safeGameNumber);
+  const doc = buildBingoCardPdfDocument(selectedNumbers, safeGameNumber, playerLabel);
   const stamp = new Date().toISOString().slice(0, 10);
   const fileName = `cartao-bingo-jogo-${safeGameNumber}-${stamp}.pdf`;
   doc.save(fileName);

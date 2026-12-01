@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bell,
   Dices,
+  History,
   LayoutGrid,
   RotateCcw,
   Trophy,
@@ -10,6 +12,8 @@ import {
 import {
   BINGO_SPIN_DURATION_MS,
   BINGO_TOTAL,
+  BingoCardAutoWinnerMatch,
+  BingoGeneratedCardRecord,
   BingoRouletteTick,
   canGenerateBingoCard,
   computeBingoRouletteTickSchedule,
@@ -23,6 +27,7 @@ import {
 } from '../utils/bingoEngine';
 import { BingoRoulette } from './BingoRoulette';
 import { BingoCardModal } from './BingoCardModal';
+import { BingoCardHistorySection } from './BingoCardHistorySection';
 
 export interface BingoLastWinnerNotice {
   finishedGameNumber: number;
@@ -34,6 +39,9 @@ export interface BingoLastWinnerNotice {
 interface BingoViewProps {
   gameNumber: number;
   drawnNumbers: number[];
+  cardHistory: BingoGeneratedCardRecord[];
+  autoNotifyCardWinner: boolean;
+  autoWinnerAlert: BingoCardAutoWinnerMatch[] | null;
   hasWinner: boolean;
   winnerName: string;
   lastWinnerNotice: BingoLastWinnerNotice | null;
@@ -42,7 +50,16 @@ interface BingoViewProps {
   rollingNumber: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onToggleAutoNotifyCardWinner: () => void;
+  onDismissAutoWinnerAlert: () => void;
   onDrawBall: () => void;
+  onSaveCardToHistory: (payload: {
+    numbers: number[];
+    fileName: string;
+    label: string;
+  }) => void;
+  onDeleteCardFromHistory: (cardId: string) => void;
+  onClearCardHistory: () => void;
   onDeclareWinner: (name: string) => void;
   onCancelWinner: () => void;
   onDismissLastWinner: () => void;
@@ -52,6 +69,9 @@ interface BingoViewProps {
 export function BingoView({
   gameNumber,
   drawnNumbers,
+  cardHistory,
+  autoNotifyCardWinner,
+  autoWinnerAlert,
   hasWinner,
   winnerName,
   lastWinnerNotice,
@@ -60,7 +80,12 @@ export function BingoView({
   rollingNumber,
   soundEnabled,
   onToggleSound,
+  onToggleAutoNotifyCardWinner,
+  onDismissAutoWinnerAlert,
   onDrawBall,
+  onSaveCardToHistory,
+  onDeleteCardFromHistory,
+  onClearCardHistory,
   onDeclareWinner,
   onCancelWinner,
   onDismissLastWinner,
@@ -141,6 +166,34 @@ export function BingoView({
               ? 'Cartões liberados antes do início'
               : 'Jogo em andamento (cartões bloqueados até o fim)'}
           </p>
+
+          {/* Optional Auto-Winner Marker for Generated Cards (10 horizontal numbers rule) */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <label
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer select-none transition-colors ${
+                autoNotifyCardWinner
+                  ? 'bg-amber-50 border-amber-300 text-amber-950'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={autoNotifyCardWinner}
+                onChange={onToggleAutoNotifyCardWinner}
+                data-testid="bingo-auto-winner-toggle"
+                className="w-3.5 h-3.5 rounded accent-[#0F5132] cursor-pointer"
+              />
+              <Bell
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  autoNotifyCardWinner ? 'text-amber-600' : 'text-slate-400'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                Avisar automaticamente quando uma cartela gerada ganhar (1ª linha horizontal de 10 números)
+              </span>
+            </label>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -165,6 +218,20 @@ export function BingoView({
                 ? `Gerar Cartão (Jogo #${gameNumber})`
                 : 'Gerar Cartão (Bloqueado)'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .getElementById('bingo-historico-cartoes')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            data-testid="bingo-scroll-history-btn"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+          >
+            <History className="w-3.5 h-3.5 text-[#0F5132] shrink-0" aria-hidden="true" />
+            <span>Histórico ({cardHistory.length})</span>
           </button>
 
           <button
@@ -283,6 +350,105 @@ export function BingoView({
             </button>
           </div>
         </form>
+      )}
+
+      {/* Automatic Generated Card Winner Alert (10 Horizontal Numbers Rule) */}
+      {autoNotifyCardWinner && autoWinnerAlert && autoWinnerAlert.length > 0 && (
+        <section
+          role="alert"
+          data-testid="bingo-auto-winner-alert"
+          className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-md space-y-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
+                <Trophy className="w-6 h-6" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-950">
+                  BINGO! Cartela Gerada Ganhadora no Jogo #{gameNumber}!
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-700">
+                  Primeira cartela a completar os{' '}
+                  <strong className="text-slate-950">
+                    10 números horizontais
+                  </strong>{' '}
+                  {autoWinnerAlert[0].winningBall !== null
+                    ? `(bola vencedora: ${formatBingoNumber(autoWinnerAlert[0].winningBall)} · ${autoWinnerAlert[0].totalBallsDrawn} bolas sorteadas).`
+                    : '.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const summary = autoWinnerAlert
+                    .map((w) =>
+                      w.label
+                        ? `${w.label} (Cartão #${w.cardSequence} — Linha ${w.winningRowNumber})`
+                        : `Cartão #${w.cardSequence} (Linha ${w.winningRowNumber})`
+                    )
+                    .join(' / ');
+                  onDeclareWinner(summary);
+                }}
+                data-testid="bingo-auto-winner-confirm-btn"
+                className="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[#0F5132] hover:bg-[#0c4228] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Confirmar Ganhador e Iniciar Jogo #{gameNumber + 1}
+              </button>
+              <button
+                type="button"
+                onClick={onDismissAutoWinnerAlert}
+                data-testid="bingo-auto-winner-dismiss-btn"
+                className="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-amber-300 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Fechar aviso
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {autoWinnerAlert.map((winner) => (
+              <div
+                key={winner.cardId}
+                data-testid="bingo-auto-winner-card-row"
+                className="bg-white border border-amber-300 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5"
+              >
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                  <span className="font-mono font-extrabold text-white bg-[#0F5132] px-2.5 py-0.5 rounded-md tabular-nums">
+                    Cartão #{winner.cardSequence}
+                  </span>
+                  <span className="font-display font-bold text-slate-950">
+                    Ganhador(a):{' '}
+                    <span className="text-[#0F5132]">
+                      {winner.label || 'Sem nome informado'}
+                    </span>
+                  </span>
+                  <span className="font-mono text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-md">
+                    Linha Horizontal {winner.winningRowNumber} (10/10)
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1">
+                  {winner.winningNumbers.map((n) => (
+                    <span
+                      key={n}
+                      className={`w-7 h-7 rounded-md inline-flex items-center justify-center font-mono text-xs font-bold tabular-nums ${
+                        n === winner.winningBall
+                          ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-950'
+                          : 'bg-[#0F5132] text-white'
+                      }`}
+                    >
+                      {formatBingoNumber(n)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Previous Game Winner Celebration + New Game Ready Banner */}
@@ -571,9 +737,19 @@ export function BingoView({
           </div>
         </section>
       </div>
+      {/* Stored Generated Bingo Cards History */}
+      <BingoCardHistorySection
+        history={cardHistory}
+        currentGameNumber={gameNumber}
+        drawnNumbers={drawnNumbers}
+        onDeleteCard={onDeleteCardFromHistory}
+        onClearHistory={onClearCardHistory}
+      />
+
       <BingoCardModal
         isOpen={cardModalOpen && cardGenerationAllowed}
         gameNumber={gameNumber}
+        onCardSaved={onSaveCardToHistory}
         onClose={() => setCardModalOpen(false)}
       />
     </div>
@@ -762,6 +938,10 @@ export function playBingoTone(type: 'spin' | 'reveal' | 'winner'): void {
 export function useBingoController() {
   const [gameNumber, setGameNumber] = useState<number>(INITIAL_BINGO_GAME_NUMBER);
   const [drawnNumbers, setDrawnNumbers] = useState<number[]>([]);
+  const [cardHistory, setCardHistory] = useState<BingoGeneratedCardRecord[]>([]);
+  const [autoNotifyCardWinner, setAutoNotifyCardWinner] = useState(false);
+  const [autoWinnerAlert, setAutoWinnerAlert] =
+    useState<BingoCardAutoWinnerMatch[] | null>(null);
   const [hasWinner, setHasWinner] = useState(false);
   const [winnerName, setWinnerName] = useState('');
   const [lastWinnerNotice, setLastWinnerNotice] =
@@ -868,6 +1048,12 @@ export function useBingoController() {
     setGameNumber,
     drawnNumbers,
     setDrawnNumbers,
+    cardHistory,
+    setCardHistory,
+    autoNotifyCardWinner,
+    setAutoNotifyCardWinner,
+    autoWinnerAlert,
+    setAutoWinnerAlert,
     hasWinner,
     setHasWinner,
     winnerName,

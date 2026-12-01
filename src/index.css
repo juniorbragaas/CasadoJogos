@@ -63,6 +63,30 @@
   transform: rotateY(180deg);
 }
 
+/* FARKLE IMAGENS — 3D Tactile Dice Cube Mechanics */
+.farkle-die-scene {
+  perspective: 820px;
+}
+
+.farkle-die-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.farkle-die-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 0.875rem;
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

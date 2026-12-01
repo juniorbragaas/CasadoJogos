@@ -50,6 +50,39 @@ test('filterHomeGameCards returns all cards on empty query and matches accents/k
   assert.equal(memoriaMatch[0].id, 'memoria');
   assert.equal(memoriaMatch[0].title, 'Jogo da Memória');
 
+  const farkleMatch = filterHomeGameCards('farkle imagens');
+  assert.equal(farkleMatch.length, 1);
+  assert.equal(farkleMatch[0].id, 'farkle');
+  assert.equal(farkleMatch[0].title, 'Farkle Imagens');
+
+  const knightMatch = filterHomeGameCards('cavaleiro das cartas');
+  assert.equal(knightMatch.length, 1);
+  assert.equal(knightMatch[0].id, 'cavaleiro-cartas');
+  assert.equal(knightMatch[0].title, 'CAVALEIRO DAS CARTAS');
+
+  const letterRescueMatch = filterHomeGameCards('salve letras');
+  assert.equal(letterRescueMatch.length, 1);
+  assert.equal(letterRescueMatch[0].id, 'resgate-letras');
+  assert.equal(letterRescueMatch[0].title, 'SALVE LETRAS');
+
+  const jigsawMatch = filterHomeGameCards('monte quebra-cabeca');
+  assert.equal(jigsawMatch.length, 1);
+  assert.equal(jigsawMatch[0].id, 'quebra-cabeca');
+  assert.equal(jigsawMatch[0].title, 'MONTE QUEBRA-CABEÇA');
+
+  const dotsMatch = filterHomeGameCards('dots');
+  assert.equal(dotsMatch.length, 1);
+  assert.equal(dotsMatch[0].id, 'dots-batalha');
+  assert.equal(dotsMatch[0].title, 'DOTS – BATALHA DE PONTOS');
+
+  const enduranceMatch = filterHomeGameCards('endurance');
+  assert.equal(enduranceMatch.length, 0);
+
+  const snakeEduMatch = filterHomeGameCards('cobrinha');
+  assert.equal(snakeEduMatch.length, 1);
+  assert.equal(snakeEduMatch[0].id, 'cobrinha-educativa');
+  assert.equal(snakeEduMatch[0].title, 'JOGO DA COBRINHA EDUCATIVA');
+
   const noMatch = filterHomeGameCards('xadrez impossivel');
   assert.equal(noMatch.length, 0);
 });

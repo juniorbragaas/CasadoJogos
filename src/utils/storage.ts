@@ -7,6 +7,10 @@ import {
   RouletteDrawRecord,
   RussianRoulettePersistedState,
 } from './russianRouletteEngine';
+import {
+  BingoGeneratedCardRecord,
+  normalizeBingoCardHistory,
+} from './bingoEngine';
 
 const HISTORY_KEY = 'loteria_br_historico_v1';
 const CALIBRATION_KEY = 'loteria_br_calibracao_v1';
@@ -88,16 +92,32 @@ export interface BingoPersistedState {
   drawnNumbers: number[];
   hasWinner: boolean;
   winnerName: string;
+  cardHistory: BingoGeneratedCardRecord[];
+  autoNotifyCardWinner: boolean;
 }
 
 export function loadBingoState(): BingoPersistedState {
   if (typeof window === 'undefined') {
-    return { gameNumber: 1, drawnNumbers: [], hasWinner: false, winnerName: '' };
+    return {
+      gameNumber: 1,
+      drawnNumbers: [],
+      hasWinner: false,
+      winnerName: '',
+      cardHistory: [],
+      autoNotifyCardWinner: false,
+    };
   }
   try {
     const raw = window.localStorage.getItem(BINGO_STATE_KEY);
     if (!raw) {
-      return { gameNumber: 1, drawnNumbers: [], hasWinner: false, winnerName: '' };
+      return {
+        gameNumber: 1,
+        drawnNumbers: [],
+        hasWinner: false,
+        winnerName: '',
+        cardHistory: [],
+        autoNotifyCardWinner: false,
+      };
     }
     const parsed = JSON.parse(raw) as Partial<BingoPersistedState>;
     const gameNumber =
@@ -116,21 +136,37 @@ export function loadBingoState(): BingoPersistedState {
           )
         )
       : [];
+    const cardHistory = normalizeBingoCardHistory(parsed.cardHistory);
     return {
       gameNumber,
       drawnNumbers,
       hasWinner: Boolean(parsed.hasWinner),
       winnerName: typeof parsed.winnerName === 'string' ? parsed.winnerName : '',
+      cardHistory,
+      autoNotifyCardWinner: Boolean(parsed.autoNotifyCardWinner),
     };
   } catch {
-    return { gameNumber: 1, drawnNumbers: [], hasWinner: false, winnerName: '' };
+    return {
+      gameNumber: 1,
+      drawnNumbers: [],
+      hasWinner: false,
+      winnerName: '',
+      cardHistory: [],
+      autoNotifyCardWinner: false,
+    };
   }
 }
 
 export function saveBingoState(state: BingoPersistedState): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(BINGO_STATE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(
+      BINGO_STATE_KEY,
+      JSON.stringify({
+        ...state,
+        cardHistory: state.cardHistory.slice(0, 200),
+      })
+    );
   } catch {
     // Ignore storage quota errors gracefully
   }

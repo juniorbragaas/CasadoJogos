@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Brain,
+  CloudSun,
+  Dice6,
   Disc3,
   Dices,
   Grid3X3,
   Layers,
+  LayoutGrid,
+  Puzzle,
   Search,
+  Swords,
+  Waves,
   X,
 } from 'lucide-react';
 import {
@@ -26,6 +33,13 @@ interface HomeViewProps {
   onSelectRussianRoulette: (submenu: RussianRouletteSubmenu) => void;
   onSelectBaralhoBks: () => void;
   onSelectMemory: () => void;
+  onSelectFarkle: () => void;
+  onSelectKnightCards: () => void;
+  onSelectMarineRescue: () => void;
+  onSelectLetterRescue: () => void;
+  onSelectJigsawPuzzle: () => void;
+  onSelectDotsBattle: () => void;
+  onSelectSnakeEdu: () => void;
 }
 
 const CARD_ICONS: Record<HomeGameCardId, typeof Dices> = {
@@ -34,6 +48,13 @@ const CARD_ICONS: Record<HomeGameCardId, typeof Dices> = {
   'roleta-russa': Disc3,
   'baralho-bks': Layers,
   memoria: Brain,
+  farkle: Dice6,
+  'cavaleiro-cartas': Swords,
+  'resgate-marinho': Waves,
+  'resgate-letras': CloudSun,
+  'quebra-cabeca': Puzzle,
+  'dots-batalha': LayoutGrid,
+  'cobrinha-educativa': BookOpen,
 };
 
 export function HomeView({
@@ -45,6 +66,13 @@ export function HomeView({
   onSelectRussianRoulette,
   onSelectBaralhoBks,
   onSelectMemory,
+  onSelectFarkle,
+  onSelectKnightCards,
+  onSelectMarineRescue,
+  onSelectLetterRescue,
+  onSelectJigsawPuzzle,
+  onSelectDotsBattle,
+  onSelectSnakeEdu,
 }: HomeViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -62,6 +90,20 @@ export function HomeView({
       onSelectBaralhoBks();
     } else if (card.id === 'memoria') {
       onSelectMemory();
+    } else if (card.id === 'farkle') {
+      onSelectFarkle();
+    } else if (card.id === 'cavaleiro-cartas') {
+      onSelectKnightCards();
+    } else if (card.id === 'resgate-marinho') {
+      onSelectMarineRescue();
+    } else if (card.id === 'resgate-letras') {
+      onSelectLetterRescue();
+    } else if (card.id === 'quebra-cabeca') {
+      onSelectJigsawPuzzle();
+    } else if (card.id === 'dots-batalha') {
+      onSelectDotsBattle();
+    } else if (card.id === 'cobrinha-educativa') {
+      onSelectSnakeEdu();
     } else {
       onSelectRussianRoulette('sorteio');
     }
@@ -76,6 +118,20 @@ export function HomeView({
       onSelectBaralhoBks();
     } else if (cardId === 'memoria') {
       onSelectMemory();
+    } else if (cardId === 'farkle') {
+      onSelectFarkle();
+    } else if (cardId === 'cavaleiro-cartas') {
+      onSelectKnightCards();
+    } else if (cardId === 'resgate-marinho') {
+      onSelectMarineRescue();
+    } else if (cardId === 'resgate-letras') {
+      onSelectLetterRescue();
+    } else if (cardId === 'quebra-cabeca') {
+      onSelectJigsawPuzzle();
+    } else if (cardId === 'dots-batalha') {
+      onSelectDotsBattle();
+    } else if (cardId === 'cobrinha-educativa') {
+      onSelectSnakeEdu();
     } else {
       onSelectRussianRoulette(actionId as RussianRouletteSubmenu);
     }
@@ -93,6 +149,27 @@ export function HomeView({
     }
     if (cardId === 'memoria') {
       return '16 pares';
+    }
+    if (cardId === 'farkle') {
+      return '6 dados 3D';
+    }
+    if (cardId === 'cavaleiro-cartas') {
+      return '100 cartas';
+    }
+    if (cardId === 'resgate-marinho') {
+      return '10.000 pts';
+    }
+    if (cardId === 'resgate-letras') {
+      return '40s · 12 heróis';
+    }
+    if (cardId === 'quebra-cabeca') {
+      return 'Até 2.500 peças';
+    }
+    if (cardId === 'dots-batalha') {
+      return '10×10+ · 2P';
+    }
+    if (cardId === 'cobrinha-educativa') {
+      return '15 frases · 6 cobrinhas';
     }
     return `${registeredPrizesCount}/60 prêmios`;
   };
@@ -118,7 +195,7 @@ export function HomeView({
             role="searchbox"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Pesquisar jogos (Loterias, Bingo, Roleta, Baralho BKS, Memória)..."
+            placeholder="Pesquisar jogos (Loterias, Bingo, Roleta, BKS, Memória, Farkle, Cavaleiro, Resgate Marinho, Salve Letras, Quebra-Cabeça, Dots, Cobrinha)..."
             className="w-full h-13 pl-12 pr-11 rounded-2xl border border-slate-200 bg-white text-sm sm:text-base text-slate-900 placeholder:text-slate-400 shadow-xs focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
           />
           {searchQuery.trim().length > 0 && (
